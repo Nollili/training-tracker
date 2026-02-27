@@ -1,4 +1,5 @@
 import { PrismaClient, SessionType, UserRole } from "@prisma/client";
+import { hash } from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -68,14 +69,17 @@ function performanceByType(type: SessionType): number {
 }
 
 async function main() {
+  const passwordHash = await hash("ChangeMe123!", 12);
+
   const users = await Promise.all(
     USER_SEEDS.map((user) =>
       prisma.user.upsert({
         where: { email: user.email },
-        update: { role: user.role },
+        update: { role: user.role, passwordHash },
         create: {
           email: user.email,
-          role: user.role
+          role: user.role,
+          passwordHash
         }
       }),
     ),
