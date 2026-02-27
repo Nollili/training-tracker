@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  athlete
+}
+
+enum SessionType {
+  STA
+  DNF
+  DYNB
+  RUN
+  GYM
+}
+
+model User {
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String    @unique
+  role      UserRole
+  createdAt DateTime  @default(now())
+  sessions  Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id               String      @id @default(uuid()) @db.Uuid
+  userId           String      @db.Uuid
+  type             SessionType
+  performanceValue Float
+  date             DateTime
+  notes            String?
+  user             User        @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([date])
+  @@map("sessions")
+}
